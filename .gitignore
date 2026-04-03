@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Environnement virtuel
+venv/
+env/
+
+# Base de données (On ne push pas la DB locale en général)
+instance/
+*.db
+
+# OS
+.DS_Store
