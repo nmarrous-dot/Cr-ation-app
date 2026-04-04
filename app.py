@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request
 from flask_sqlalchemy import SQLAlchemy
+import os
 
 app = Flask(__name__)
 # On garde le chemin vers le dossier instance
@@ -36,7 +37,11 @@ def index():
     tous_les_calculs = Calcul.query.order_by(Calcul.id.desc()).all()
     return render_template('index.html', result=res, historique=tous_les_calculs)
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     with app.app_context():
         db.create_all()
-    app.run(debug=True)
+    
+    # On récupère le port que le serveur nous donne (ou 5000 par défaut)
+    port = int(os.environ.get("PORT", 5000))
+    # On force l'hôte à 0.0.0.0 pour que le site soit public
+    app.run(host="0.0.0.0", port=port, debug=False)
