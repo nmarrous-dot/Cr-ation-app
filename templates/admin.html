@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADMIN — Sécurité & Heatmap</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Leaflet pour la carte -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+    <style>
+        :root { --accent-red:#cc0000; --bg:#080808; --glass:rgba(14,14,14,.97); }
+        * { box-sizing:border-box; margin:0; padding:0; }
+        body {
+            background:var(--bg);
+            background-image:radial-gradient(circle at 2px 2px,#1a1a1a 1px,transparent 0);
+            background-size:40px 40px;
+            color:#fff; font-family:'Roboto Mono',monospace; padding:30px 0;
+        }
+        .topbar {
+            font-family:'Orbitron',sans-serif; font-size:.75rem;
+            color:var(--accent-red); border-bottom:1px solid #222;
+            padding-bottom:12px; margin-bottom:30px;
+            display:flex; justify-content:space-between; align-items:center;
+        }
+        .btn-back {
+            background:transparent; border:1px solid #333; color:rgba(255,255,255,.4);
+            padding:6px 16px; font-size:.65rem; cursor:pointer;
+            letter-spacing:1px; transition:all .3s; text-decoration:none;
+            border-radius:2px;
+        }
+        .btn-back:hover { border-color:var(--accent-red); color:var(--accent-red); }
+        .stat-card {
+            background:var(--glass); border:1px solid #222;
+            border-top:3px solid var(--accent-red);
+            padding:20px; border-radius:4px; text-align:center;
+        }
+        .stat-card.green  { border-top-color:#00cc66; }
+        .stat-card.orange { border-top-color:#ff8800; }
+        .stat-card.red    { border-top-color:#cc0000; }
+        .stat-num {
+            font-family:'Orbitron',sans-serif; font-size:2rem;
+            font-weight:900; margin:8px 0;
+        }
+        .stat-label { font-size:.65rem; color:rgba(255,255,255,.4); letter-spacing:2px; }
+        .panel {
+            background:var(--glass); border:1px solid #222;
+            border-top:3px solid var(--accent-red);
+            padding:20px; border-radius:4px; margin-bottom:24px;
+        }
+        .panel h5 {
+            font-family:'Orbitron',sans-serif; font-size:.8rem;
+            color:var(--accent-red); letter-spacing:3px;
+            margin-bottom:16px; text-transform:uppercase;
+        }
+        #map {
+            width:100%; height:450px; border-radius:4px;
+            border:1px solid #333; background:#111;
+        }
+        table { width:100%; border-collapse:collapse; font-size:.72rem; }
+        th { color:rgba(255,255,255,.35); font-size:.6rem;
+             letter-spacing:2px; text-transform:uppercase;
+             padding:8px 6px; border-bottom:1px solid #222; }
+        td { padding:7px 6px; border-bottom:1px solid #111;
+             color:rgba(255,255,255,.7); }
+        tr:hover td { background:rgba(204,0,0,.05); }
+        .badge-ok      { color:#00cc66; }
+        .badge-blocked { color:#ff8800; }
+        .badge-ddos    { color:#cc0000; }
+        .btn-sm-red {
+            background:transparent; border:1px solid var(--accent-red);
+            color:var(--accent-red); padding:3px 10px; font-size:.6rem;
+            cursor:pointer; border-radius:2px; text-decoration:none;
+            transition:all .2s;
+        }
+        .btn-sm-red:hover { background:var(--accent-red); color:#fff; }
+        .btn-sm-green {
+            background:transparent; border:1px solid #00cc66;
+            color:#00cc66; padding:3px 10px; font-size:.6rem;
+            cursor:pointer; border-radius:2px; text-decoration:none;
+            transition:all .2s;
+        }
+        .btn-sm-green:hover { background:#00cc66; color:#000; }
+        .country-bar {
+            display:flex; align-items:center; gap:10px;
+            margin-bottom:8px; font-size:.72rem;
+        }
+        .country-bar .bar {
+            height:6px; background:var(--accent-red);
+            border-radius:3px; transition:width .5s;
+        }
+        .country-name { min-width:120px; color:rgba(255,255,255,.6); }
+        .country-count { color:var(--accent-red); min-width:40px; text-align:right; }
+        .alert { font-size:.8rem; border-radius:2px; }
+    </style>
+</head>
+<body>
+<div class="container-fluid px-4">
+
+    <div class="topbar">
+        <span>
+            <i class="fas fa-shield-alt me-2"></i>
+            PANNEAU DE SÉCURITÉ &nbsp;|&nbsp;
+            <i class="fas fa-user me-1"></i>{{ username|upper }}
+        </span>
+        <a href="{{ url_for('index') }}" class="btn-back">
+            <i class="fas fa-arrow-left me-1"></i> RETOUR APP
+        </a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }} py-2 mb-3">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <!-- STATS -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="stat-card green">
+                <div class="stat-label"><i class="fas fa-globe me-1"></i> TOTAL REQUÊTES</div>
+                <div class="stat-num" style="color:#00cc66">{{ total_req }}</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card orange">
+                <div class="stat-label"><i class="fas fa-ban me-1"></i> REQUÊTES BLOQUÉES</div>
+                <div class="stat-num" style="color:#ff8800">{{ blocked_req }}</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card red">
+                <div class="stat-label"><i class="fas fa-skull me-1"></i> ATTAQUES DDoS</div>
+                <div class="stat-num" style="color:#cc0000">{{ ddos_req }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HEATMAP -->
+    <div class="panel">
+        <h5><i class="fas fa-map-marked-alt me-2"></i>HEATMAP GÉOGRAPHIQUE — ORIGINES DES REQUÊTES</h5>
+        <div id="map"></div>
+    </div>
+
+    <div class="row g-4">
+        <!-- TOP PAYS -->
+        <div class="col-lg-4">
+            <div class="panel" style="height:100%">
+                <h5><i class="fas fa-flag me-2"></i>TOP PAYS</h5>
+                {% set max_count = top_countries[0][1] if top_countries else 1 %}
+                {% for country, count in top_countries %}
+                <div class="country-bar">
+                    <span class="country-name">{{ country }}</span>
+                    <div style="flex:1">
+                        <div class="bar" style="width:{{ (count / max_count * 100)|int }}%"></div>
+                    </div>
+                    <span class="country-count">{{ count }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- IPS BLOQUÉES -->
+        <div class="col-lg-8">
+            <div class="panel">
+                <h5><i class="fas fa-lock me-2"></i>IPs BLOQUÉES ({{ blocked_ips|length }})</h5>
+                {% if blocked_ips %}
+                <div style="overflow-x:auto">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>IP</th><th>Raison</th><th>Date</th><th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in blocked_ips %}
+                        <tr>
+                            <td style="color:var(--accent-red)">{{ b.ip }}</td>
+                            <td>{{ b.reason }}</td>
+                            <td>{{ b.blocked_at.strftime('%d/%m %H:%M') }}</td>
+                            <td>
+                                <a href="{{ url_for('unblock_ip', ip=b.ip) }}"
+                                   class="btn-sm-green">Débloquer</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                </div>
+                {% else %}
+                    <p class="small opacity-30">Aucune IP bloquée.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- JOURNAL DES REQUÊTES -->
+    <div class="panel mt-4">
+        <h5><i class="fas fa-list me-2"></i>JOURNAL EN TEMPS RÉEL (50 dernières)</h5>
+        <div style="overflow-x:auto; max-height:350px; overflow-y:auto">
+        <table>
+            <thead>
+                <tr>
+                    <th>IP</th><th>Pays</th><th>Ville</th>
+                    <th>Route</th><th>Méthode</th><th>Statut</th>
+                    <th>Date</th><th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in recent_logs %}
+                <tr>
+                    <td>{{ log.ip }}</td>
+                    <td>{{ log.country }}</td>
+                    <td>{{ log.city }}</td>
+                    <td>{{ log.route }}</td>
+                    <td>{{ log.method }}</td>
+                    <td>
+                        {% if log.status == 'ok' %}
+                            <span class="badge-ok">✓ OK</span>
+                        {% elif log.status == 'ddos' %}
+                            <span class="badge-ddos">⚡ DDoS</span>
+                        {% else %}
+                            <span class="badge-blocked">⛔ Bloqué</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ log.timestamp.strftime('%d/%m %H:%M:%S') }}</td>
+                    <td>
+                        {% if log.status == 'ok' %}
+                        <a href="{{ url_for('manual_block', ip=log.ip) }}"
+                           class="btn-sm-red">Bloquer</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+// ── CARTE LEAFLET + HEATMAP ──────────────────────────────────────────────────
+const map = L.map('map', { zoomControl: true }).setView([20, 0], 2);
+
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    attribution: '© OpenStreetMap © Carto',
+    maxZoom: 18
+}).addTo(map);
+
+// Données heatmap depuis Jinja
+const heatData = [
+    {% for row in heatmap_data %}
+    [{{ row.lat }}, {{ row.lon }}, {{ row.count }}],
+    {% endfor %}
+];
+
+if (heatData.length > 0) {
+    L.heatLayer(heatData, {
+        radius: 25,
+        blur: 20,
+        maxZoom: 10,
+        gradient: { 0.2:'#003300', 0.4:'#ffff00', 0.6:'#ff8800', 0.8:'#cc0000', 1.0:'#ff0000' }
+    }).addTo(map);
+}
+
+// Marqueurs pour les IPs bloquées / ddos
+{% for log in recent_logs %}
+{% if log.status != 'ok' and log.lat != 0 %}
+L.circleMarker([{{ log.lat }}, {{ log.lon }}], {
+    radius: 6,
+    color: '{% if log.status == "ddos" %}#cc0000{% else %}#ff8800{% endif %}',
+    fillColor: '{% if log.status == "ddos" %}#ff0000{% else %}#ffaa00{% endif %}',
+    fillOpacity: 0.8, weight: 2
+}).addTo(map).bindPopup(`
+    <b style="color:#cc0000">{{ log.ip }}</b><br>
+    {{ log.country }} — {{ log.city }}<br>
+    <span style="color:{% if log.status == 'ddos' %}red{% else %}orange{% endif %}">
+        {{ log.status|upper }}
+    </span>
+`);
+{% endif %}
+{% endfor %}
+
+// Auto-refresh toutes les 30 secondes
+setTimeout(() => location.reload(), 30000);
+</script>
+</body>
+</html>
