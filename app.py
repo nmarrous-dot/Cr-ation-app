@@ -11,11 +11,17 @@ app.secret_key = os.environ.get('SECRET_KEY', 'thermo-secret-bakher-2024')
 
 basedir = os.path.abspath(os.path.dirname(__file__))
 
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.join(basedir, 'default.db')
+# Railway utilise /tmp pour les fichiers temporaires
+if os.environ.get('RAILWAY_ENVIRONMENT'):
+    db_path = '/tmp'
+else:
+    db_path = basedir
+
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.join(db_path, 'default.db')
 app.config['SQLALCHEMY_BINDS'] = {
-    'users':    'sqlite:///' + os.path.join(basedir, 'users.db'),
-    'calculs':  'sqlite:///' + os.path.join(basedir, 'calculs.db'),
-    'security': 'sqlite:///' + os.path.join(basedir, 'security.db'),
+    'users':    'sqlite:///' + os.path.join(db_path, 'users.db'),
+    'calculs':  'sqlite:///' + os.path.join(db_path, 'calculs.db'),
+    'security': 'sqlite:///' + os.path.join(db_path, 'security.db'),
 }
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
