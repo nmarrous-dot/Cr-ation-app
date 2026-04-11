@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>429 — Trop de requêtes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Roboto+Mono&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:#080808; background-image:radial-gradient(circle at 2px 2px,#1a1a1a 1px,transparent 0); background-size:40px 40px; color:#fff; font-family:'Roboto Mono',monospace; display:flex; align-items:center; justify-content:center; min-height:100vh; text-align:center; }
+        .code { font-family:'Orbitron',sans-serif; font-size:8rem; font-weight:900; color:#ff8800; text-shadow:0 0 40px rgba(255,136,0,.8); line-height:1; }
+        .msg { font-family:'Orbitron',sans-serif; font-size:1rem; letter-spacing:4px; color:rgba(255,255,255,.5); margin:20px 0 10px; text-transform:uppercase; }
+        .sub { font-size:.75rem; color:rgba(255,255,255,.2); letter-spacing:2px; margin-bottom:40px; }
+        a { border:2px solid #ff8800; color:#fff; padding:12px 40px; text-decoration:none; font-family:'Orbitron',sans-serif; font-size:.85rem; letter-spacing:3px; transition:all .3s; display:inline-block; }
+        a:hover { background:#ff8800; box-shadow:0 0 30px rgba(255,136,0,.5); }
+    </style>
+</head>
+<body>
+    <div>
+        <div class="code">429</div>
+        <div class="msg">Trop de Requêtes</div>
+        <div class="sub">Vous avez dépassé la limite. Réessayez dans 60 secondes.</div>
+        <a href="/">← Retour à l'application</a>
+    </div>
+</body>
+</html>

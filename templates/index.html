@@ -8,10 +8,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --bg-dark:#080808; --accent-red:#cc0000;
-            --neon-red:#ff3333; --glass:rgba(20,20,20,0.95);
-        }
+        :root { --bg-dark:#080808; --accent-red:#cc0000; --neon-red:#ff3333; --glass:rgba(20,20,20,0.95); }
         * { box-sizing:border-box; margin:0; padding:0; }
         body {
             background-color:var(--bg-dark); color:#fff;
@@ -19,7 +16,6 @@
             background-image:radial-gradient(circle at 2px 2px,#1a1a1a 1px,transparent 0);
             background-size:40px 40px;
         }
-        /* SPLASH */
         #welcome-screen {
             position:fixed; top:0; left:0; width:100%; height:100%;
             display:flex; flex-direction:column;
@@ -39,10 +35,8 @@
         }
         .splash-bg::after {
             content:''; position:absolute; inset:0;
-            background-image:radial-gradient(ellipse at center,rgba(204,0,0,.15) 0%,transparent 70%),
-                             linear-gradient(rgba(204,0,0,.2) 1px,transparent 1px),
-                             linear-gradient(90deg,rgba(204,0,0,.2) 1px,transparent 1px);
-            background-size:100% 100%,200px 200px,200px 200px; z-index:2;
+            background-image:radial-gradient(ellipse at center,rgba(204,0,0,.15) 0%,transparent 70%);
+            z-index:2;
         }
         .molecules { position:absolute; inset:0; z-index:3; pointer-events:none; }
         .mol-circle {
@@ -63,140 +57,38 @@
         .float-formula:nth-child(3){top:65%;left:3%;animation-duration:16s}
         .float-formula:nth-child(4){top:75%;right:5%;animation-duration:11s;animation-direction:reverse}
         .float-formula:nth-child(5){top:40%;left:70%;animation-duration:13s}
-        @keyframes drift{
-            0%{transform:translateX(0) translateY(0)}
-            25%{transform:translateX(15px) translateY(-8px)}
-            75%{transform:translateX(-10px) translateY(6px)}
-            100%{transform:translateX(0) translateY(0)}
-        }
-        .splash-content {
-            position:relative; z-index:10;
-            display:flex; flex-direction:column; align-items:center;
-        }
-        .splash-icon {
-            font-size:3.5rem; color:var(--accent-red);
-            filter:drop-shadow(0 0 20px var(--accent-red));
-            margin-bottom:20px; animation:spinAtom 6s linear infinite;
-        }
+        @keyframes drift{0%{transform:translateX(0) translateY(0)}25%{transform:translateX(15px) translateY(-8px)}75%{transform:translateX(-10px) translateY(6px)}100%{transform:translateX(0) translateY(0)}}
+        .splash-content { position:relative; z-index:10; display:flex; flex-direction:column; align-items:center; }
+        .splash-icon { font-size:3.5rem; color:var(--accent-red); filter:drop-shadow(0 0 20px var(--accent-red)); margin-bottom:20px; animation:spinAtom 6s linear infinite; }
         @keyframes spinAtom{to{transform:rotate(360deg)}}
-        .hero-title {
-            font-family:'Orbitron',sans-serif;
-            font-size:clamp(2.5rem,10vw,6.5rem); font-weight:900; color:#fff;
-            text-shadow:0 0 20px rgba(204,0,0,.8),0 0 60px rgba(204,0,0,.4),0 2px 4px rgba(0,0,0,.9);
-            letter-spacing:4px; line-height:1.1;
-            animation:titleGlow 3s ease-in-out infinite;
-        }
-        @keyframes titleGlow{
-            0%,100%{text-shadow:0 0 20px rgba(204,0,0,.8),0 0 60px rgba(204,0,0,.4),0 2px 4px rgba(0,0,0,.9)}
-            50%{text-shadow:0 0 40px rgba(255,50,50,1),0 0 100px rgba(204,0,0,.6),0 2px 4px rgba(0,0,0,.9)}
-        }
-        .hero-divider {
-            width:120px; height:2px;
-            background:linear-gradient(90deg,transparent,var(--accent-red),transparent);
-            margin:16px auto;
-        }
-        .hero-subtitle {
-            font-family:'Orbitron',sans-serif; color:var(--accent-red);
-            letter-spacing:5px; font-size:clamp(.6rem,2vw,.95rem);
-            margin-bottom:10px; text-transform:uppercase;
-        }
-        .welcome-user {
-            background:rgba(204,0,0,.1); border:1px solid rgba(204,0,0,.3);
-            padding:8px 22px; border-radius:2px; margin-bottom:14px;
-            font-size:.75rem; color:rgba(255,255,255,.7); letter-spacing:2px;
-        }
+        .hero-title { font-family:'Orbitron',sans-serif; font-size:clamp(2.5rem,10vw,6.5rem); font-weight:900; color:#fff; text-shadow:0 0 20px rgba(204,0,0,.8),0 0 60px rgba(204,0,0,.4); letter-spacing:4px; line-height:1.1; animation:titleGlow 3s ease-in-out infinite; }
+        @keyframes titleGlow{0%,100%{text-shadow:0 0 20px rgba(204,0,0,.8),0 0 60px rgba(204,0,0,.4)}50%{text-shadow:0 0 40px rgba(255,50,50,1),0 0 100px rgba(204,0,0,.6)}}
+        .hero-divider { width:120px; height:2px; background:linear-gradient(90deg,transparent,var(--accent-red),transparent); margin:16px auto; }
+        .hero-subtitle { font-family:'Orbitron',sans-serif; color:var(--accent-red); letter-spacing:5px; font-size:clamp(.6rem,2vw,.95rem); margin-bottom:10px; text-transform:uppercase; }
+        .welcome-user { background:rgba(204,0,0,.1); border:1px solid rgba(204,0,0,.3); padding:8px 22px; border-radius:2px; margin-bottom:14px; font-size:.75rem; color:rgba(255,255,255,.7); letter-spacing:2px; }
         .welcome-user span { color:var(--accent-red); font-weight:bold; }
-        .hero-tagline {
-            color:rgba(255,255,255,.4); font-size:.75rem;
-            letter-spacing:2px; margin-bottom:50px;
-        }
-        .exercise-badge {
-            display:inline-flex; align-items:center; gap:10px;
-            background:rgba(204,0,0,.12); border:1px solid rgba(204,0,0,.4);
-            border-radius:2px; padding:10px 24px; margin-bottom:40px;
-            font-family:'Orbitron',sans-serif; font-size:.78rem;
-            color:rgba(255,255,255,.85); letter-spacing:3px; text-transform:uppercase;
-        }
+        .hero-tagline { color:rgba(255,255,255,.4); font-size:.75rem; letter-spacing:2px; margin-bottom:50px; }
+        .exercise-badge { display:inline-flex; align-items:center; gap:10px; background:rgba(204,0,0,.12); border:1px solid rgba(204,0,0,.4); border-radius:2px; padding:10px 24px; margin-bottom:40px; font-family:'Orbitron',sans-serif; font-size:.78rem; color:rgba(255,255,255,.85); letter-spacing:3px; text-transform:uppercase; }
         .exercise-badge i { color:var(--accent-red); }
-        .btn-launch {
-            background:transparent; border:2px solid var(--accent-red);
-            color:#fff; padding:16px 70px;
-            font-family:'Orbitron',sans-serif; font-size:1.1rem;
-            letter-spacing:3px; cursor:pointer;
-            position:relative; overflow:hidden; transition:all .3s;
-        }
-        .btn-launch::before {
-            content:''; position:absolute; inset:0;
-            background:var(--accent-red); transform:scaleX(0);
-            transform-origin:left; transition:transform .3s; z-index:-1;
-        }
+        .btn-launch { background:transparent; border:2px solid var(--accent-red); color:#fff; padding:16px 70px; font-family:'Orbitron',sans-serif; font-size:1.1rem; letter-spacing:3px; cursor:pointer; position:relative; overflow:hidden; transition:all .3s; }
+        .btn-launch::before { content:''; position:absolute; inset:0; background:var(--accent-red); transform:scaleX(0); transform-origin:left; transition:transform .3s; z-index:-1; }
         .btn-launch:hover::before{transform:scaleX(1)}
         .btn-launch:hover{box-shadow:0 0 50px rgba(204,0,0,.6)}
-        .splash-status {
-            position:absolute; bottom:20px; left:0; right:0;
-            text-align:center; font-size:.65rem;
-            color:rgba(204,0,0,.35); letter-spacing:2px; z-index:10;
-        }
-        /* DASHBOARD */
+        .splash-status { position:absolute; bottom:20px; left:0; right:0; text-align:center; font-size:.65rem; color:rgba(204,0,0,.35); letter-spacing:2px; z-index:10; }
         .main-ui { display:none; opacity:0; padding:40px 0; transition:opacity .5s; }
-        .glass-panel {
-            background:var(--glass); border:1px solid #222;
-            border-top:3px solid var(--accent-red);
-            padding:25px; border-radius:4px;
-            box-shadow:0 20px 40px rgba(0,0,0,.5);
-        }
-        .exercise-title-bar {
-            background:linear-gradient(90deg,rgba(204,0,0,.15),transparent);
-            border-left:4px solid var(--accent-red);
-            padding:12px 20px; margin-bottom:30px; border-radius:0 4px 4px 0;
-        }
-        .exercise-title-bar .ex-label {
-            font-size:.65rem; color:var(--accent-red);
-            letter-spacing:3px; text-transform:uppercase; margin-bottom:4px;
-        }
-        .exercise-title-bar .ex-name {
-            font-family:'Orbitron',sans-serif; font-size:1rem;
-            font-weight:700; color:#fff; letter-spacing:1px;
-        }
-        .formula-card {
-            background:#000; border-left:4px solid var(--accent-red);
-            padding:15px; margin-top:15px; font-size:.9rem;
-        }
+        .glass-panel { background:var(--glass); border:1px solid #222; border-top:3px solid var(--accent-red); padding:25px; border-radius:4px; box-shadow:0 20px 40px rgba(0,0,0,.5); }
+        .exercise-title-bar { background:linear-gradient(90deg,rgba(204,0,0,.15),transparent); border-left:4px solid var(--accent-red); padding:12px 20px; margin-bottom:30px; border-radius:0 4px 4px 0; }
+        .exercise-title-bar .ex-label { font-size:.65rem; color:var(--accent-red); letter-spacing:3px; text-transform:uppercase; margin-bottom:4px; }
+        .exercise-title-bar .ex-name { font-family:'Orbitron',sans-serif; font-size:1rem; font-weight:700; color:#fff; letter-spacing:1px; }
+        .formula-card { background:#000; border-left:4px solid var(--accent-red); padding:15px; margin-top:15px; font-size:.9rem; }
         .math-symbol { color:var(--neon-red); font-weight:bold; }
-        .result-box {
-            background:linear-gradient(to bottom,#111,#000);
-            border:1px solid #333; text-align:center;
-            padding:20px; border-radius:8px;
-        }
-        .nav-status {
-            font-family:'Orbitron',sans-serif; font-size:.7rem;
-            color:var(--accent-red); border-bottom:1px solid #222;
-            padding-bottom:10px; margin-bottom:30px;
-            display:flex; justify-content:space-between; align-items:center;
-        }
-        .btn-logout {
-            background:transparent; border:1px solid #333;
-            color:rgba(255,255,255,.4); padding:6px 16px;
-            font-family:'Roboto Mono',monospace; font-size:.65rem;
-            cursor:pointer; letter-spacing:1px; transition:all .3s;
-            text-decoration:none; border-radius:2px;
-        }
-        .btn-logout:hover {
-            border-color:var(--accent-red); color:var(--accent-red);
-            box-shadow:0 0 10px rgba(204,0,0,.3);
-        }
-        .form-control {
-            background:#000 !important; color:#fff !important;
-            border-color:#333 !important; font-family:'Roboto Mono',monospace;
-        }
-        .form-control:focus {
-            border-color:var(--accent-red) !important;
-            box-shadow:0 0 0 2px rgba(204,0,0,.2) !important;
-        }
-        .hist-item {
-            font-size:.65rem; padding:6px 0;
-            border-bottom:1px solid #1a1a1a; color:rgba(255,255,255,.5);
-        }
+        .result-box { background:linear-gradient(to bottom,#111,#000); border:1px solid #333; text-align:center; padding:20px; border-radius:8px; }
+        .nav-status { font-family:'Orbitron',sans-serif; font-size:.7rem; color:var(--accent-red); border-bottom:1px solid #222; padding-bottom:10px; margin-bottom:30px; display:flex; justify-content:space-between; align-items:center; }
+        .btn-nav { background:transparent; border:1px solid #333; color:rgba(255,255,255,.4); padding:6px 16px; font-family:'Roboto Mono',monospace; font-size:.65rem; cursor:pointer; letter-spacing:1px; transition:all .3s; text-decoration:none; border-radius:2px; margin-left:6px; }
+        .btn-nav:hover { border-color:var(--accent-red); color:var(--accent-red); }
+        .form-control { background:#000 !important; color:#fff !important; border-color:#333 !important; font-family:'Roboto Mono',monospace; }
+        .form-control:focus { border-color:var(--accent-red) !important; box-shadow:0 0 0 2px rgba(204,0,0,.2) !important; }
+        .hist-item { font-size:.65rem; padding:6px 0; border-bottom:1px solid #1a1a1a; color:rgba(255,255,255,.5); }
         .hist-item:last-child { border-bottom:none; }
         .hist-item span { color:var(--accent-red); }
         .alert { font-size:.8rem; border-radius:2px; }
@@ -204,7 +96,7 @@
 </head>
 <body>
 
-<!-- ══ SPLASH ══ -->
+<!-- SPLASH -->
 <div id="welcome-screen">
     <div class="splash-bg"></div>
     <div class="molecules">
@@ -216,7 +108,6 @@
     <div class="float-formula">P = x₁·P₁ˢᵃᵗ + x₂·P₂ˢᵃᵗ</div>
     <div class="float-formula">yᵢ = xᵢ·Pᵢˢᵃᵗ / P</div>
     <div class="float-formula">Q = mcΔT</div>
-
     <div class="splash-content">
         <i class="fas fa-atom splash-icon"></i>
         <h1 class="hero-title">THERMO<br>DYNAMIQUE</h1>
@@ -234,13 +125,12 @@
             COMMENCER &nbsp;<i class="fas fa-power-off"></i>
         </button>
     </div>
-
     <div class="splash-status">
         ENGINE: RAOULT_V2.0 &nbsp;|&nbsp; USER: {{ username|upper }} &nbsp;|&nbsp; SYSTÈME PRÊT
     </div>
 </div>
 
-<!-- ══ DASHBOARD ══ -->
+<!-- DASHBOARD -->
 <div class="container main-ui" id="dashboard">
 
     <div class="nav-status">
@@ -249,15 +139,16 @@
             SYSTEM: ACTIVE &nbsp;|&nbsp; ENGINE: RAOULT_V2.0 &nbsp;|&nbsp;
             <i class="fas fa-user me-1"></i>{{ username|upper }}
         </span>
-        {% if username == 'votre_username_ici' %}
-<a href="{{ url_for('admin') }}" class="btn-logout" style="margin-right:8px;border-color:#444">
-    <i class="fas fa-shield-alt me-1"></i> ADMIN
-</a>
-{% endif %}
-</a>
-        <a href="{{ url_for('logout') }}" class="btn-logout">
-            <i class="fas fa-sign-out-alt me-1"></i> DÉCONNEXION
-        </a>
+        <div>
+            {% if username == 'nouhailathermo' %}
+            <a href="{{ url_for('admin') }}" class="btn-nav" style="border-color:#cc0000;color:#cc0000">
+                <i class="fas fa-shield-alt me-1"></i> ADMIN
+            </a>
+            {% endif %}
+            <a href="{{ url_for('logout') }}" class="btn-nav">
+                <i class="fas fa-sign-out-alt me-1"></i> DÉCONNEXION
+            </a>
+        </div>
     </div>
 
     {% with messages = get_flashed_messages(with_categories=true) %}
@@ -293,7 +184,6 @@
                         EXÉCUTER L'ANALYSE
                     </button>
                 </form>
-
                 <div class="mt-4">
                     <h6 class="small text-secondary mb-3">
                         <i class="fas fa-history me-1"></i>
@@ -319,7 +209,6 @@
                     <i class="fas fa-square-root-variable me-2 text-danger"></i>
                     RÉSOLUTION MATHÉMATIQUE
                 </h5>
-
                 {% if result %}
                     <div class="formula-card">
                         <div class="math-symbol mb-2">01. PRESSION TOTALE (P_bulle)</div>
@@ -327,7 +216,6 @@
                         Calcul : <span class="text-secondary">({{ result.x1 }} · 101.3) + ({{ result.x2 }} · 40.0)</span><br>
                         Résultat : <span class="text-danger fw-bold">{{ result.p_bulle|round(3) }} mmHg</span>
                     </div>
-
                     <div class="formula-card">
                         <div class="math-symbol mb-2">02. COMPOSITION DE LA VAPEUR (y_i)</div>
                         Formule : <span class="text-white">yᵢ = (xᵢ · Pᵢˢᵃᵗ) / P_totale</span><br><br>
@@ -338,23 +226,18 @@
                         ({{ result.x2 }} · 40.0) / {{ result.p_bulle|round(3) }} =
                         <span class="text-danger fw-bold">{{ result.y2|round(4) }}</span>
                     </div>
-
                     <div class="row mt-4">
                         <div class="col-md-6">
                             <div class="result-box border-danger">
                                 <div class="small text-secondary">PRESSION DE BULLE</div>
-                                <div class="h2 mb-0" style="font-family:'Orbitron'">
-                                    {{ result.p_bulle|round(2) }}
-                                </div>
+                                <div class="h2 mb-0" style="font-family:'Orbitron'">{{ result.p_bulle|round(2) }}</div>
                                 <div class="small">mmHg</div>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="result-box border-success">
                                 <div class="small text-secondary">BILAN DE MATIÈRE (Σy)</div>
-                                <div class="h2 mb-0 text-success" style="font-family:'Orbitron'">
-                                    {{ (result.y1 + result.y2)|round(2) }}
-                                </div>
+                                <div class="h2 mb-0 text-success" style="font-family:'Orbitron'">{{ (result.y1 + result.y2)|round(2) }}</div>
                                 <div class="small">CONFORME ✓</div>
                             </div>
                         </div>
@@ -369,8 +252,7 @@
         </div>
     </div>
 
-    <div style="text-align:center;padding:30px 0 10px;
-                font-size:.6rem;color:rgba(255,255,255,.15);letter-spacing:2px;">
+    <div style="text-align:center;padding:30px 0 10px;font-size:.6rem;color:rgba(255,255,255,.15);letter-spacing:2px;">
         RÉALISÉ PAR MARROUS NOUHAILA
     </div>
 </div>

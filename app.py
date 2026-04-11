@@ -2,17 +2,18 @@ from flask import Flask, render_template, request, redirect, url_for, session, f
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
 from functools import wraps
-from datetime import datetime, timedelta
+from datetime import datetime
 from collections import defaultdict
 import os, time, threading, requests
 
 app = Flask(__name__)
 app.secret_key = os.environ.get('SECRET_KEY', 'thermo-secret-bakher-2024')
-ADMIN_USERNAME = 'nouhailathermo' 
+
+# ══ METTEZ VOTRE USERNAME ICI ══
+ADMIN_USERNAME = 'nouhailathermo'
 
 basedir = os.path.abspath(os.path.dirname(__file__))
 
-# Railway utilise /tmp pour les fichiers temporaires
 if os.environ.get('RAILWAY_ENVIRONMENT'):
     db_path = '/tmp'
 else:
@@ -58,16 +59,16 @@ class Calcul(db.Model):
 class IPLog(db.Model):
     __bind_key__ = 'security'
     __tablename__ = 'ip_logs'
-    id         = db.Column(db.Integer, primary_key=True)
-    ip         = db.Column(db.String(64), nullable=False)
-    route      = db.Column(db.String(200))
-    method     = db.Column(db.String(10))
-    status     = db.Column(db.String(20), default='ok')   # ok / blocked / ddos
-    country    = db.Column(db.String(100), default='Unknown')
-    city       = db.Column(db.String(100), default='Unknown')
-    lat        = db.Column(db.Float, default=0.0)
-    lon        = db.Column(db.Float, default=0.0)
-    timestamp  = db.Column(db.DateTime, default=datetime.utcnow)
+    id        = db.Column(db.Integer, primary_key=True)
+    ip        = db.Column(db.String(64), nullable=False)
+    route     = db.Column(db.String(200))
+    method    = db.Column(db.String(10))
+    status    = db.Column(db.String(20), default='ok')
+    country   = db.Column(db.String(100), default='Unknown')
+    city      = db.Column(db.String(100), default='Unknown')
+    lat       = db.Column(db.Float, default=0.0)
+    lon       = db.Column(db.Float, default=0.0)
+    timestamp = db.Column(db.DateTime, default=datetime.utcnow)
 
 class BlockedIP(db.Model):
     __bind_key__ = 'security'
@@ -79,19 +80,18 @@ class BlockedIP(db.Model):
 
 with app.app_context():
     db.create_all()
-    print("✅ users.db + calculs.db + security.db créés")
+    print("✅ Toutes les bases de données créées")
 
 # ══════════════════════════════════════════════════════════════════════════════
-# RATE LIMITING + ANTI-DDOS (en mémoire)
+# RATE LIMITING + ANTI-DDOS
 # ══════════════════════════════════════════════════════════════════════════════
 
-request_counts  = defaultdict(list)   # ip -> [timestamps]
-RATE_LIMIT      = 60     # requêtes max
-RATE_WINDOW     = 60     # par 60 secondes
-DDOS_THRESHOLD  = 200    # bloc automatique si > 200 req/min
-lock            = threading.Lock()
-
-geo_cache = {}   # cache ip -> geo info
+request_counts = defaultdict(list)
+RATE_LIMIT     = 60
+RATE_WINDOW    = 60
+DDOS_THRESHOLD = 200
+lock           = threading.Lock()
+geo_cache      = {}
 
 def get_real_ip():
     if request.headers.get('X-Forwarded-For'):
@@ -101,40 +101,42 @@ def get_real_ip():
 def get_geo(ip):
     if ip in geo_cache:
         return geo_cache[ip]
-    # IPs locales
     if ip.startswith('127.') or ip.startswith('192.168.') or ip == '0.0.0.0':
-        info = {'country':'Local','city':'Localhost','lat':0.0,'lon':0.0}
+        info = {'country': 'Local', 'city': 'Localhost', 'lat': 0.0, 'lon': 0.0}
         geo_cache[ip] = info
         return info
     try:
-        r = requests.get(f'http://ip-api.com/json/{ip}?fields=country,city,lat,lon,status',
-                         timeout=3)
+        r = requests.get(
+            f'http://ip-api.com/json/{ip}?fields=country,city,lat,lon,status',
+            timeout=3
+        )
         d = r.json()
         if d.get('status') == 'success':
-            info = {'country': d.get('country','Unknown'),
-                    'city':    d.get('city','Unknown'),
+            info = {'country': d.get('country', 'Unknown'),
+                    'city':    d.get('city', 'Unknown'),
                     'lat':     d.get('lat', 0.0),
                     'lon':     d.get('lon', 0.0)}
         else:
-            info = {'country':'Unknown','city':'Unknown','lat':0.0,'lon':0.0}
+            info = {'country': 'Unknown', 'city': 'Unknown', 'lat': 0.0, 'lon': 0.0}
     except:
-        info = {'country':'Unknown','city':'Unknown','lat':0.0,'lon':0.0}
+        info = {'country': 'Unknown', 'city': 'Unknown', 'lat': 0.0, 'lon': 0.0}
     geo_cache[ip] = info
     return info
 
 def log_request(ip, status='ok'):
     geo = get_geo(ip)
     try:
-        log = IPLog(
-            ip=ip, route=request.path, method=request.method,
-            status=status,
-            country=geo['country'], city=geo['city'],
-            lat=geo['lat'], lon=geo['lon']
-        )
-        db.session.add(log)
-        db.session.commit()
+        with app.app_context():
+            log = IPLog(
+                ip=ip, route=request.path, method=request.method,
+                status=status,
+                country=geo['country'], city=geo['city'],
+                lat=geo['lat'], lon=geo['lon']
+            )
+            db.session.add(log)
+            db.session.commit()
     except:
-        db.session.rollback()
+        pass
 
 def is_blocked(ip):
     return BlockedIP.query.filter_by(ip=ip).first() is not None
@@ -150,11 +152,9 @@ def block_ip(ip, reason='DDoS automatique'):
 def check_rate_limit(ip):
     now = time.time()
     with lock:
-        # Nettoyage fenêtre glissante
         request_counts[ip] = [t for t in request_counts[ip] if now - t < RATE_WINDOW]
         request_counts[ip].append(now)
         count = len(request_counts[ip])
-
     if count > DDOS_THRESHOLD:
         block_ip(ip, f'DDoS automatique: {count} req/min')
         log_request(ip, 'ddos')
@@ -166,25 +166,17 @@ def check_rate_limit(ip):
 
 @app.before_request
 def firewall():
-    # Ignorer les assets statiques
     if request.path.startswith('/static'):
         return None
-
     ip = get_real_ip()
-
-    # IP bloquée ?
     if is_blocked(ip):
         log_request(ip, 'blocked')
         abort(403)
-
-    # Rate limit
     status = check_rate_limit(ip)
     if status == 'ddos':
         abort(429)
     if status == 'limited':
         return jsonify({'error': 'Trop de requêtes. Réessayez dans 60s.'}), 429
-
-    # Log normal (async pour ne pas bloquer)
     threading.Thread(target=log_request, args=(ip, 'ok'), daemon=True).start()
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -192,13 +184,6 @@ def firewall():
 # ══════════════════════════════════════════════════════════════════════════════
 
 def login_required(f):
-    def admin_required(f):
-    @wraps(f)
-    def decorated(*args, **kwargs):
-        if session.get('nouhailathermo') != ADMIN_USERNAME:
-            abort(403)
-        return f(*args, **kwargs)
-    return decorated
     @wraps(f)
     def decorated(*args, **kwargs):
         if 'user_id' not in session:
@@ -206,6 +191,26 @@ def login_required(f):
             return redirect(url_for('login'))
         return f(*args, **kwargs)
     return decorated
+
+def admin_required(f):
+    @wraps(f)
+    def decorated(*args, **kwargs):
+        if session.get('username') != ADMIN_USERNAME:
+            abort(403)
+        return f(*args, **kwargs)
+    return decorated
+
+# ══════════════════════════════════════════════════════════════════════════════
+# ERROR HANDLERS
+# ══════════════════════════════════════════════════════════════════════════════
+
+@app.errorhandler(403)
+def forbidden(e):
+    return render_template('403.html'), 403
+
+@app.errorhandler(429)
+def too_many(e):
+    return render_template('429.html'), 429
 
 # ══════════════════════════════════════════════════════════════════════════════
 # ROUTES AUTH
@@ -220,7 +225,6 @@ def register():
         email    = request.form['email'].strip().lower()
         password = request.form['password']
         confirm  = request.form['confirm_password']
-
         if password != confirm:
             flash('Les mots de passe ne correspondent pas.', 'danger')
             return render_template('register.html')
@@ -233,7 +237,6 @@ def register():
         if User.query.filter_by(email=email).first():
             flash('Email déjà utilisé.', 'danger')
             return render_template('register.html')
-
         user = User(username=username, email=email)
         user.set_password(password)
         db.session.add(user)
@@ -267,7 +270,7 @@ def logout():
     return redirect(url_for('login'))
 
 # ══════════════════════════════════════════════════════════════════════════════
-# ROUTE PRINCIPALE — CALCULS
+# ROUTE PRINCIPALE
 # ══════════════════════════════════════════════════════════════════════════════
 
 @app.route('/', methods=['GET', 'POST'])
@@ -296,12 +299,12 @@ def index():
                            username=session['username'])
 
 # ══════════════════════════════════════════════════════════════════════════════
-# ADMIN — HEATMAP + SÉCURITÉ
+# ROUTES ADMIN
 # ══════════════════════════════════════════════════════════════════════════════
 
 @app.route('/admin')
 @login_required
-@admin_required 
+@admin_required
 def admin():
     total_req   = IPLog.query.count()
     blocked_req = IPLog.query.filter_by(status='blocked').count()
@@ -309,15 +312,11 @@ def admin():
     blocked_ips = BlockedIP.query.order_by(BlockedIP.blocked_at.desc()).all()
     recent_logs = IPLog.query.order_by(IPLog.timestamp.desc()).limit(50).all()
 
-    # Données heatmap
     heatmap_data = db.session.query(
         IPLog.lat, IPLog.lon, IPLog.country, IPLog.city,
         db.func.count(IPLog.id).label('count')
-    ).filter(
-        IPLog.lat != 0, IPLog.lon != 0
-    ).group_by(IPLog.lat, IPLog.lon).all()
+    ).filter(IPLog.lat != 0, IPLog.lon != 0).group_by(IPLog.lat, IPLog.lon).all()
 
-    # Top pays
     top_countries = db.session.query(
         IPLog.country, db.func.count(IPLog.id).label('count')
     ).group_by(IPLog.country).order_by(db.text('count DESC')).limit(10).all()
@@ -331,7 +330,7 @@ def admin():
 
 @app.route('/admin/unblock/<ip>')
 @login_required
-@admin_required 
+@admin_required
 def unblock_ip(ip):
     b = BlockedIP.query.filter_by(ip=ip).first()
     if b:
@@ -342,7 +341,7 @@ def unblock_ip(ip):
 
 @app.route('/admin/block/<ip>')
 @login_required
-@admin_required 
+@admin_required
 def manual_block(ip):
     block_ip(ip, 'Blocage manuel admin')
     flash(f'IP {ip} bloquée.', 'warning')
@@ -350,7 +349,7 @@ def manual_block(ip):
 
 @app.route('/api/heatmap')
 @login_required
-@admin_required 
+@admin_required
 def api_heatmap():
     data = db.session.query(
         IPLog.lat, IPLog.lon,
@@ -361,6 +360,3 @@ def api_heatmap():
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 5000))
     app.run(host='0.0.0.0', port=port, debug=False)
-    @app.errorhandler(403)
-def forbidden(e):
-    return render_template('403.html'), 403
