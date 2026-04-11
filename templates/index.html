@@ -249,8 +249,11 @@
             SYSTEM: ACTIVE &nbsp;|&nbsp; ENGINE: RAOULT_V2.0 &nbsp;|&nbsp;
             <i class="fas fa-user me-1"></i>{{ username|upper }}
         </span>
-        <a href="{{ url_for('admin') }}" class="btn-logout" style="margin-right:8px;border-color:#444">
+        {% if username == 'votre_username_ici' %}
+<a href="{{ url_for('admin') }}" class="btn-logout" style="margin-right:8px;border-color:#444">
     <i class="fas fa-shield-alt me-1"></i> ADMIN
+</a>
+{% endif %}
 </a>
         <a href="{{ url_for('logout') }}" class="btn-logout">
             <i class="fas fa-sign-out-alt me-1"></i> DÉCONNEXION

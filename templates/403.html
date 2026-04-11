@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Accès Refusé</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Roboto+Mono&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background:#080808;
+            background-image:radial-gradient(circle at 2px 2px,#1a1a1a 1px,transparent 0);
+            background-size:40px 40px;
+            color:#fff;
+            font-family:'Roboto Mono',monospace;
+            display:flex; align-items:center;
+            justify-content:center; min-height:100vh;
+            text-align:center;
+        }
+        .code {
+            font-family:'Orbitron',sans-serif;
+            font-size:8rem; font-weight:900;
+            color:#cc0000;
+            text-shadow:0 0 40px rgba(204,0,0,.8);
+            line-height:1;
+        }
+        .msg {
+            font-family:'Orbitron',sans-serif;
+            font-size:1rem; letter-spacing:4px;
+            color:rgba(255,255,255,.5);
+            margin:20px 0 40px;
+            text-transform:uppercase;
+        }
+        .sub {
+            font-size:.75rem;
+            color:rgba(255,255,255,.2);
+            letter-spacing:2px; margin-bottom:40px;
+        }
+        a {
+            border:2px solid #cc0000; color:#fff;
+            padding:12px 40px; text-decoration:none;
+            font-family:'Orbitron',sans-serif;
+            font-size:.85rem; letter-spacing:3px;
+            transition:all .3s; display:inline-block;
+        }
+        a:hover { background:#cc0000; box-shadow:0 0 30px rgba(204,0,0,.5); }
+    </style>
+</head>
+<body>
+    <div>
+        <div class="code">403</div>
+        <div class="msg">Accès Refusé</div>
+        <div class="sub">Vous n'avez pas les droits pour accéder à cette page.</div>
+        <a href="/">← Retour à l'application</a>
+    </div>
+</body>
+</html>

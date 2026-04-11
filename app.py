@@ -8,6 +8,7 @@ import os, time, threading, requests
 
 app = Flask(__name__)
 app.secret_key = os.environ.get('SECRET_KEY', 'thermo-secret-bakher-2024')
+ADMIN_USERNAME = 'nouhailathermo' 
 
 basedir = os.path.abspath(os.path.dirname(__file__))
 
@@ -191,6 +192,13 @@ def firewall():
 # ══════════════════════════════════════════════════════════════════════════════
 
 def login_required(f):
+    def admin_required(f):
+    @wraps(f)
+    def decorated(*args, **kwargs):
+        if session.get('nouhailathermo') != ADMIN_USERNAME:
+            abort(403)
+        return f(*args, **kwargs)
+    return decorated
     @wraps(f)
     def decorated(*args, **kwargs):
         if 'user_id' not in session:
@@ -293,6 +301,7 @@ def index():
 
 @app.route('/admin')
 @login_required
+@admin_required 
 def admin():
     total_req   = IPLog.query.count()
     blocked_req = IPLog.query.filter_by(status='blocked').count()
@@ -322,6 +331,7 @@ def admin():
 
 @app.route('/admin/unblock/<ip>')
 @login_required
+@admin_required 
 def unblock_ip(ip):
     b = BlockedIP.query.filter_by(ip=ip).first()
     if b:
@@ -332,6 +342,7 @@ def unblock_ip(ip):
 
 @app.route('/admin/block/<ip>')
 @login_required
+@admin_required 
 def manual_block(ip):
     block_ip(ip, 'Blocage manuel admin')
     flash(f'IP {ip} bloquée.', 'warning')
@@ -339,6 +350,7 @@ def manual_block(ip):
 
 @app.route('/api/heatmap')
 @login_required
+@admin_required 
 def api_heatmap():
     data = db.session.query(
         IPLog.lat, IPLog.lon,
@@ -349,3 +361,6 @@ def api_heatmap():
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 5000))
     app.run(host='0.0.0.0', port=port, debug=False)
+    @app.errorhandler(403)
+def forbidden(e):
+    return render_template('403.html'), 403
